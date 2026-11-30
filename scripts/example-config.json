@@ -1,0 +1,21 @@
+{
+  "body": { "cnFont": "宋体", "latinFont": "Times New Roman", "size": 12, "bold": false, "color": "#000000" },
+  "headings": {
+    "enabled": true,
+    "h1": { "cnFont": "黑体", "size": 16, "bold": false, "align": "center" },
+    "h2": { "cnFont": "黑体", "size": 14, "bold": true, "align": "left" },
+    "h3": { "cnFont": "黑体", "size": 12, "bold": true, "align": "left" }
+  },
+  "paragraph": { "lineMode": "multiple", "lineValue": 1.5, "before": 0, "after": 0, "indentChars": 2, "align": "justify" },
+  "punctuation": { "enabled": true, "smartQuotes": true, "collapseRepeats": true, "protectDecimal": true },
+  "whitespace": { "enabled": true, "trimEnds": true, "collapseSpaces": true, "removeEmpty": true },
+  "unit": {
+    "enabled": true, "fixSpelling": true, "spaceNumber": true, "tightPercent": true,
+    "mathSpace": true, "timesSign": true, "slashTight": true, "halfWidth": true
+  },
+  "table": { "enabled": true, "border": "threeLine", "headerBold": true, "sizeFollow": true, "align": "center" },
+  "caption": { "enabled": false, "size": 10.5, "bold": false, "align": "center" },
+  "page": { "enabled": true, "top": 2.54, "bottom": 2.54, "left": 3.17, "right": 3.17 },
+  "skip": { "cover": true, "toc": true, "refs": false, "appendix": false },
+  "out": { "suffix": "_已整改" }
+}
