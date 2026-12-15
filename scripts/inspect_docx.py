@@ -178,6 +178,67 @@ def main():
     mathn = count_math(doc)
     image_only = (chars < 30 and images > 0)
 
+    # ---- 样式汇总（对话提问时用来报"现状"）----
+    def _style_of(p):
+        r = next((x for x in p.runs if (x.text or "").strip()), None)
+        d = {"font": None, "size": None, "bold": None}
+        if r is not None:
+            d["font"] = norm_font(r.font.name)
+            try:
+                ea = r._element.rPr.rFonts.get(W_NS + "eastAsia")
+                if ea:
+                    d["font"] = norm_font(ea)
+            except Exception:
+                pass
+            d["size"] = round(r.font.size.pt, 1) if r.font.size else None
+            d["bold"] = bool(r.font.bold)
+        return d
+
+    b_fonts, b_sizes, b_lines, b_aligns, b_indents = Counter(), Counter(), Counter(), Counter(), Counter()
+    h_sizes, h_bold, h_aligns, h_fonts = Counter(), 0, Counter(), Counter()
+    c_sizes, c_bold, c_aligns = Counter(), 0, Counter()
+    heading_idx = {h["index"] for h in headings}
+    caption_idx = {c["index"] for c in captions}
+
+    for idx, p in enumerate(paras):
+        txt = para_text(p).strip()
+        if not txt:
+            continue
+        st = _style_of(p)
+        pf = p.paragraph_format
+        al = str(p.alignment).split(".")[-1] if p.alignment is not None else None
+        if idx in heading_idx:
+            if st["size"]:
+                h_sizes[str(st["size"])] += 1
+            if st["bold"]:
+                h_bold += 1
+            if st["font"]:
+                h_fonts[st["font"]] += 1
+            if al:
+                h_aligns[al] += 1
+        elif idx in caption_idx:
+            if st["size"]:
+                c_sizes[str(st["size"])] += 1
+            if st["bold"]:
+                c_bold += 1
+            if al:
+                c_aligns[al] += 1
+        else:
+            if st["font"]:
+                b_fonts[st["font"]] += 1
+            if st["size"]:
+                b_sizes[str(st["size"])] += 1
+            if pf.line_spacing is not None:
+                b_lines[str(pf.line_spacing)] += 1
+            if al:
+                b_aligns[al] += 1
+            try:
+                ind = pf.first_line_indent
+                if ind is not None:
+                    b_indents[str(round(ind.pt / float(st["size"]), 1)) if st["size"] else "unknown"] += 1
+            except Exception:
+                pass
+
     result = {
         "ok": True,
         "path": path,
@@ -203,6 +264,26 @@ def main():
         "refsIndex": refs_index,
         "appendixIndex": appendix_index,
         "imageOnly": image_only,
+        "bodyStyles": {
+            "fonts": dict(b_fonts.most_common(5)),
+            "sizes": dict(b_sizes.most_common(5)),
+            "lineSpacing": dict(b_lines.most_common(4)),
+            "align": dict(b_aligns.most_common(3)),
+            "indentChars": dict(b_indents.most_common(3)),
+        },
+        "headingStyles": {
+            "count": len(headings),
+            "sizes": dict(h_sizes.most_common(5)),
+            "bold": h_bold,
+            "fonts": dict(h_fonts.most_common(4)),
+            "align": dict(h_aligns.most_common(3)),
+        },
+        "captionStyles": {
+            "count": len(captions),
+            "sizes": dict(c_sizes.most_common(5)),
+            "bold": c_bold,
+            "align": dict(c_aligns.most_common(3)),
+        },
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

@@ -65,6 +65,12 @@ def build(out_path):
         r.font.name = font
         r._element.get_or_add_rPr().rFonts.set(W_EAST, font)
 
+    # 图题（演示当前是 9 磅、不加粗、左对齐）
+    p = doc.add_paragraph()
+    r = p.add_run("图1 水凝胶制备流程示意图")
+    r.font.size = Pt(9)
+    r.font.name = "宋体"
+
     # 无框线表格
     doc.add_paragraph()
     tbl = doc.add_table(rows=3, cols=3)
@@ -77,6 +83,12 @@ def build(out_path):
             run = cell.paragraphs[0].add_run(value)
             run.font.size = Pt(9)
             run.font.name = "宋体"
+
+    # 表题
+    p = doc.add_paragraph()
+    r = p.add_run("表1 2022—2023 年营业收入与增长率")
+    r.font.size = Pt(9)
+    r.font.name = "宋体"
 
     # 参考文献
     doc.add_paragraph()

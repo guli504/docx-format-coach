@@ -17,6 +17,8 @@ import argparse
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from collections import Counter
 
@@ -409,11 +411,37 @@ def build_skip_ranges(doc, skip, paras):
     return protected
 
 
+def export_pdf(docx_path, out_dir):
+    """把 docx 转成 PDF：仅当本机有 LibreOffice（soffice）时可用。
+
+    返回 (pdf_path, error)。找不到 LibreOffice 时 error 会提示改用 office-export-pdf 技能。
+    """
+    exe = shutil.which("soffice") or shutil.which("libreoffice")
+    if not exe:
+        for cand in (r"C:\Program Files\LibreOffice\program\soffice.exe",
+                     r"C:\Program Files (x86)\LibreOffice\program\soffice.exe"):
+            if os.path.exists(cand):
+                exe = cand
+                break
+    if not exe:
+        return None, "未找到 LibreOffice（soffice）。在 DSH 里可改用 office-export-pdf 技能把产物转成 PDF"
+    cmd = [exe, "--headless", "--convert-to", "pdf", "--outdir", out_dir, docx_path]
+    try:
+        subprocess.run(cmd, check=True, timeout=180, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except Exception as e:
+        return None, "PDF 转换失败: %s" % e
+    pdf = os.path.join(out_dir, os.path.splitext(os.path.basename(docx_path))[0] + ".pdf")
+    if os.path.exists(pdf):
+        return pdf, None
+    return None, "PDF 未生成（soffice 返回成功但未找到文件）"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("--config", required=True)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--pdf", action="store_true", help="同时导出同名 PDF（需要本机有 LibreOffice）")
     a = ap.parse_args()
 
     src = os.path.abspath(a.input)
@@ -618,6 +646,12 @@ def main():
         "after": after,
         "warnings": warnings,
     }
+    if a.pdf:
+        pdf_path, pdf_err = export_pdf(final, os.path.dirname(final))
+        if pdf_path:
+            result["pdf"] = pdf_path
+        else:
+            result["pdf_error"] = pdf_err
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
